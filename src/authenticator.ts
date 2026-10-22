@@ -1,0 +1,83 @@
+import { Exception, RuntimeException } from '@adonisjs/core/exceptions'
+import type { HttpContext } from '@adonisjs/core/http'
+import { isAPIError } from 'better-auth/api'
+import { fromNodeHeaders } from 'better-auth/node'
+import { E_UNAUTHORIZED_ACCESS } from './errors.ts'
+import type { BetterAuthInstance } from './types.ts'
+
+type SessionData = BetterAuthInstance['$Infer']['Session']
+
+export class Authenticator {
+  #ctx: HttpContext
+  #auth: BetterAuthInstance
+  #loading?: Promise<SessionData | null>
+  #sessionData?: SessionData | null
+
+  constructor(ctx: HttpContext, auth: BetterAuthInstance) {
+    this.#ctx = ctx
+    this.#auth = auth
+  }
+
+  get user() {
+    return this.#sessionData?.user
+  }
+
+  get session() {
+    return this.#sessionData?.session
+  }
+
+  get isAuthenticated() {
+    return Boolean(this.#sessionData)
+  }
+
+  async check() {
+    if (this.#loading === undefined) {
+      this.#loading = this.#loadSession()
+    }
+    return Boolean(await this.#loading)
+  }
+
+  async authenticate() {
+    await this.check()
+    return this.getUserOrFail()
+  }
+
+  getUserOrFail() {
+    if (this.#sessionData === undefined) {
+      throw new RuntimeException(
+        'Cannot access authenticated user. Please call "auth.authenticate" method first.'
+      )
+    }
+    if (this.#sessionData === null) {
+      throw new E_UNAUTHORIZED_ACCESS()
+    }
+    return this.#sessionData.user
+  }
+
+  async #loadSession() {
+    const { headers, response } = await this.#auth.api
+      .getSession({ headers: fromNodeHeaders(this.#ctx.request.headers()), returnHeaders: true })
+      .catch(toHttpException)
+    this.#forwardCookies(headers)
+    this.#sessionData = response
+    return response
+  }
+
+  #forwardCookies(headers: Headers) {
+    const cookies = headers.getSetCookie()
+    if (cookies.length) {
+      this.#ctx.response.append('set-cookie', cookies)
+    }
+  }
+}
+
+function toHttpException(error: unknown): never {
+  if (!isAPIError(error)) {
+    throw error
+  }
+  throw new Exception(error.message, {
+    status: error.statusCode,
+    code: error.body?.code,
+    cause: error,
+  })
+}

@@ -36,7 +36,14 @@ export default defineConfig({
     ignorePatterns: ['build/**', 'docs/**', 'coverage/**', '**/*.html'],
   },
   pack: {
-    entry: ['./index.ts', './stubs/main.ts'],
+    entry: [
+      './index.ts',
+      './stubs/main.ts',
+      './providers/better_auth_provider.ts',
+      './src/middleware/initialize_auth_middleware.ts',
+      './services/main.ts',
+      './src/types.ts',
+    ],
     outDir: './build',
     clean: true,
     format: 'esm',

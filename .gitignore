@@ -8,3 +8,4 @@ build
 dist
 package-lock.json
 *.tgz
+idea.md
