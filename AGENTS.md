@@ -1,8 +1,8 @@
 # Adonis Better Auth
 
-This package integrates Better Auth with AdonisJS. Better Auth will replace `@adonisjs/auth` as the application's authentication system.
+Adonis Better Auth integrates Better Auth with AdonisJS.
 
-The current scope is the package setup. Agree on integration requirements and architecture before implementing authentication behavior.
+It replaces `@adonisjs/auth` as the application's authentication system rather than extending it.
 
 ## Development
 
@@ -14,14 +14,14 @@ The current scope is the package setup. Agree on integration requirements and ar
 - Use Japa for behavioral tests in `tests/**/*.spec.ts`. Agree on test scenarios before adding tests.
 - Keep code, comments, documentation, and tests in English.
 
-## Code
+### code
 
-- Preserve unrelated working-tree changes.
-- Do not commit, push, open pull requests, or publish unless explicitly asked.
-- Do not weaken validation, add suppressions, or bypass hooks to make checks pass.
-- Choose the simplest implementation that meets the agreed requirements. Avoid speculative abstractions and configuration.
-- Build working capabilities incrementally and keep responsibilities separate.
-- Make architectural decisions for the long term instead of introducing temporary workarounds.
-- Use explicit data flow and intention-revealing names. Keep orchestration separate from low-level details when that improves readability.
-- Keep types strong. Do not use non-null assertions or casts to bypass the type checker.
-- Add comments only when they explain a non-obvious reason or constraint.
+- Preserve unrelated working-tree changes; never revert or delete user work unless explicitly asked.
+- Do not weaken validation, add suppressions, or bypass git hooks to make checks pass unless explicitly asked.
+- Do not commit or push unless explicitly asked.
+- choose the simplest implementation that fully meets the current requirements. avoid speculative abstractions, configuration, and indirection.
+- grow the system in layers. Start from the smallest version that works end to end, and add each new capability on top of a product that already works. Never trade a working product for unfinished complexity.
+- Keep components modular and concerns clearly separated.
+- Make architectural decisions for the long term. Do not accept a stopgap that only works for now and is meant to be replaced later.
+- stop adding usless comments. if a comment explains what the code does, it is useless.
+- If you discover a potential bug, event outside the current task's scope, stop immediately and report it to the user.
