@@ -38,6 +38,7 @@ export default defineConfig({
   pack: {
     entry: [
       './index.ts',
+      './configure.ts',
       './stubs/main.ts',
       './providers/better_auth_provider.ts',
       './src/middleware/initialize_auth_middleware.ts',
@@ -53,5 +54,9 @@ export default defineConfig({
     treeshake: false,
     sourcemap: false,
     target: 'esnext',
+    copy: [
+      { from: 'stubs/config', to: 'build' },
+      { from: 'stubs/middleware', to: 'build' },
+    ],
   },
 })

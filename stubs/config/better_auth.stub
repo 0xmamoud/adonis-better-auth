@@ -1,0 +1,64 @@
+{{{
+  exports({ to: app.configPath('better_auth.ts') })
+}}}
+import env from '#start/env'
+{{#if database === 'sqlite'}}
+import app from '@adonisjs/core/services/app'
+import { DatabaseSync } from 'node:sqlite'
+{{/if}}
+{{#if database === 'postgres'}}
+import { Pool } from 'pg'
+{{/if}}
+{{#if database === 'mysql'}}
+import { createPool } from 'mysql2/promise'
+{{/if}}
+import { defineConfig } from 'adonis-better-auth'
+import type { InferBetterAuthConfig } from 'adonis-better-auth/types'
+
+const betterAuthConfig = defineConfig({
+  secret: env.get('BETTER_AUTH_SECRET'),
+  baseURL: env.get('BETTER_AUTH_URL'),
+{{#if database === 'sqlite'}}
+  database: new DatabaseSync(app.tmpPath('db.sqlite3')),
+{{#else}}
+{{#if database === 'postgres'}}
+  database: new Pool({
+{{#else}}
+  database: createPool({
+{{/if}}
+    host: env.get('DB_HOST'),
+    port: env.get('DB_PORT'),
+    user: env.get('DB_USER'),
+    password: env.get('DB_PASSWORD'),
+    database: env.get('DB_DATABASE'),
+{{#if database === 'mysql'}}
+    timezone: 'Z',
+{{/if}}
+  }),
+{{/if}}
+{{#if authMethods.includes('email_password')}}
+  emailAndPassword: { enabled: true },
+{{/if}}
+{{#if authMethods.includes('google') || authMethods.includes('github')}}
+  socialProviders: {
+{{#if authMethods.includes('google')}}
+    google: {
+      clientId: env.get('GOOGLE_CLIENT_ID'),
+      clientSecret: env.get('GOOGLE_CLIENT_SECRET'),
+    },
+{{/if}}
+{{#if authMethods.includes('github')}}
+    github: {
+      clientId: env.get('GITHUB_CLIENT_ID'),
+      clientSecret: env.get('GITHUB_CLIENT_SECRET'),
+    },
+{{/if}}
+  },
+{{/if}}
+})
+
+export default betterAuthConfig
+
+declare module 'adonis-better-auth/types' {
+  interface BetterAuthConfig extends InferBetterAuthConfig<typeof betterAuthConfig> {}
+}

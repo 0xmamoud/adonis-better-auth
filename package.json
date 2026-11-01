@@ -49,6 +49,9 @@
     "prepublishOnly": "npm run build",
     "check": "vp check"
   },
+  "dependencies": {
+    "ts-morph": "^28.0.0"
+  },
   "devDependencies": {
     "@adonisjs/assembler": "^8.5.2",
     "@adonisjs/core": "^7.5.2",

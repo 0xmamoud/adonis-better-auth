@@ -2,7 +2,28 @@
 
 Better Auth integration for AdonisJS. The goal is to use Better Auth as the application's authentication system, replacing `@adonisjs/auth`.
 
-The package handles the Better Auth routes and exposes the session as `ctx.auth`. The `node ace configure` command does not exist yet.
+The package handles the Better Auth routes and exposes the session as `ctx.auth`.
+
+## Configure an application
+
+After installing `adonis-better-auth` and its peer dependencies, run:
+
+```sh
+node ace configure adonis-better-auth
+```
+
+Choose PostgreSQL, MySQL, or SQLite, then select any combination of email/password, Google, and GitHub authentication. The command installs `pg` and `@types/pg` for PostgreSQL, or `mysql2` for MySQL. SQLite uses Node.js's built-in driver and stores its database in `tmp/db.sqlite3`.
+
+The command creates `config/better_auth.ts` and `app/middleware/auth_middleware.ts`, registers the provider and middleware, and adds `/api/auth/*` to `start/routes.ts`. It adds environment variables and validation, preserving existing environment values. Configuration files already present are skipped unless `--force` is passed.
+
+Set the database credentials and any selected OAuth client credentials in `.env`. Register the OAuth callback URLs with the providers:
+
+- Google: `<BETTER_AUTH_URL>/api/auth/callback/google`
+- GitHub: `<BETTER_AUTH_URL>/api/auth/callback/github`
+
+The configure command does not create database tables. Schema setup and a migration command are still pending.
+
+Protect application routes with the generated `middleware.auth()`. Unauthenticated requests receive a 401 response.
 
 ## Development
 

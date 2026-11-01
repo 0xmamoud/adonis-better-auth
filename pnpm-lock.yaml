@@ -168,6 +168,10 @@ overrides:
 importers:
 
   .:
+    dependencies:
+      ts-morph:
+        specifier: ^28.0.0
+        version: 28.0.0
     devDependencies:
       '@adonisjs/assembler':
         specifier: ^8.5.2
