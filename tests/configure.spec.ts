@@ -59,7 +59,10 @@ test('configure installs Better Auth in a fresh application', async ({ assert, f
     'await ctx.auth.authenticate()',
     'return next()',
   ])
-  await assert.fileContains('adonisrc.ts', 'adonis-better-auth/better_auth_provider')
+  await assert.fileContains('adonisrc.ts', [
+    'adonis-better-auth/better_auth_provider',
+    'adonis-better-auth/commands',
+  ])
   await assert.fileContains('start/kernel.ts', [
     '@adonisjs/core/bodyparser_middleware',
     'adonis-better-auth/initialize_auth_middleware',

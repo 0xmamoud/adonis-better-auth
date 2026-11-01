@@ -28,6 +28,7 @@
   "exports": {
     ".": "./build/index.js",
     "./better_auth_provider": "./build/providers/better_auth_provider.js",
+    "./commands": "./build/commands/main.js",
     "./initialize_auth_middleware": "./build/src/middleware/initialize_auth_middleware.js",
     "./services/main": "./build/services/main.js",
     "./types": "./build/src/types.js"
@@ -42,7 +43,7 @@
     "pretest": "npm run check",
     "test": "c8 npm run quick:test",
     "precompile": "npm run check",
-    "compile": "vp pack && tsc --project tsconfig.build.json",
+    "compile": "vp pack && tsc --project tsconfig.build.json && adonis-kit index build/commands",
     "build": "npm run compile",
     "release": "release-it",
     "version": "npm run build",

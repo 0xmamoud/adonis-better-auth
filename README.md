@@ -21,7 +21,13 @@ Set the database credentials and any selected OAuth client credentials in `.env`
 - Google: `<BETTER_AUTH_URL>/api/auth/callback/google`
 - GitHub: `<BETTER_AUTH_URL>/api/auth/callback/github`
 
-The configure command does not create database tables. Schema setup and a migration command are still pending.
+Create or update the Better Auth tables with:
+
+```sh
+node ace better-auth:migrate
+```
+
+Run it again after adding a Better Auth plugin that needs new tables or columns.
 
 Protect application routes with the generated `middleware.auth()`. Unauthenticated requests receive a 401 response.
 

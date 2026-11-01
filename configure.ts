@@ -33,6 +33,7 @@ export async function configure(command: Configure) {
   await configureEnvironment(command, codemods, choices)
   await codemods.updateRcFile((rcFile) => {
     rcFile.addProvider('adonis-better-auth/better_auth_provider')
+    rcFile.addCommand('adonis-better-auth/commands')
   })
   await codemods.registerMiddleware('router', [
     { path: 'adonis-better-auth/initialize_auth_middleware' },
@@ -45,9 +46,7 @@ export async function configure(command: Configure) {
   if (choices.authMethods.some((method) => method !== 'email_password')) {
     command.logger.info('Set the selected OAuth client credentials in .env before starting the app')
   }
-  command.logger.info(
-    'Create the Better Auth database tables before using the authentication routes'
-  )
+  command.logger.info('Run "node ace better-auth:migrate" to create the Better Auth tables')
 }
 
 async function promptChoices(command: Configure): Promise<SetupChoices> {

@@ -39,6 +39,7 @@ export default defineConfig({
     entry: [
       './index.ts',
       './configure.ts',
+      './commands/better_auth_migrate.ts',
       './stubs/main.ts',
       './providers/better_auth_provider.ts',
       './src/middleware/initialize_auth_middleware.ts',

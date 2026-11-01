@@ -4,7 +4,7 @@ import { test } from '@japa/runner'
 import type { TestContext } from '@japa/runner/core'
 import { IgnitorFactory } from '@adonisjs/core/factories'
 import type { BetterAuthOptions } from 'better-auth'
-import { getMigrations } from 'better-auth/db/migration'
+import BetterAuthMigrate from '../commands/better_auth_migrate.ts'
 import { defineConfig, handleAuthRequest } from '../index.ts'
 
 const credentials = { name: 'Ada', email: 'ada@example.com', password: 'correct-horse-battery' }
@@ -25,8 +25,6 @@ async function startApp({ cleanup }: TestContext, options: BetterAuthOptions = {
     emailAndPassword: { enabled: true },
     ...options,
   })
-  const { runMigrations } = await getMigrations(config)
-  await runMigrations()
 
   const app = new IgnitorFactory()
     .withCoreConfig()
@@ -39,6 +37,14 @@ async function startApp({ cleanup }: TestContext, options: BetterAuthOptions = {
     .createApp('web')
   await app.init()
   await app.boot()
+
+  const ace = await app.container.make('ace')
+  ace.ui.switchMode('raw')
+  const migrate = await ace.create(BetterAuthMigrate, [])
+  await migrate.exec()
+  if (migrate.exitCode !== 0) {
+    throw migrate.error
+  }
 
   const router = await app.container.make('router')
   router.use([
