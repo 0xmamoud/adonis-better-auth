@@ -71,7 +71,7 @@ test('configure installs Better Auth in a fresh application', async ({ assert, f
   ])
   await assert.fileContains('start/env.ts', [
     'BETTER_AUTH_SECRET: Env.schema.string()',
-    "BETTER_AUTH_URL: Env.schema.string({ format: 'url' })",
+    "BETTER_AUTH_URL: Env.schema.string({ format: 'url', tld: false })",
     'GOOGLE_CLIENT_ID: Env.schema.string()',
     'GOOGLE_CLIENT_SECRET: Env.schema.string()',
     'GITHUB_CLIENT_ID: Env.schema.string()',

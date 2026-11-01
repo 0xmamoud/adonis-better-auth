@@ -92,7 +92,7 @@ async function configureEnvironment(command: Configure, codemods: Codemods, choi
     BETTER_AUTH_SECRET: { value: '', validation: 'Env.schema.string()' },
     BETTER_AUTH_URL: {
       value: 'http://localhost:3333',
-      validation: "Env.schema.string({ format: 'url' })",
+      validation: "Env.schema.string({ format: 'url', tld: false })",
     },
   }
   if (choices.database !== 'sqlite') {
