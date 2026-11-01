@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto'
-import { appendFile } from 'node:fs/promises'
+import { access, appendFile } from 'node:fs/promises'
 import { basename } from 'node:path'
 import { parseEnv } from 'node:util'
 import { EnvLoader } from '@adonisjs/core/env'
@@ -42,6 +42,7 @@ export async function configure(command: Configure) {
     { name: 'auth', path: '#middleware/auth_middleware' },
   ])
   await registerAuthRoute(project, command.app.startPath('routes.ts'))
+  await excludeAuthRouteFromCsrf(command, project)
 
   if (choices.authMethods.some((method) => method !== 'email_password')) {
     command.logger.info('Set the selected OAuth client credentials in .env before starting the app')
@@ -199,4 +200,36 @@ async function registerAuthRoute(project: Project, routesPath: string) {
     routes.addStatements(`${routerName}.any('/api/auth/*', ${handlerName})`)
   }
   await routes.save()
+}
+
+async function excludeAuthRouteFromCsrf(command: Configure, project: Project) {
+  const shieldPath = command.app.configPath('shield.ts')
+  const shieldInstalled = await access(shieldPath).then(
+    () => true,
+    () => false
+  )
+  if (!shieldInstalled) {
+    return
+  }
+
+  const { Node, SyntaxKind } = await import('ts-morph')
+  const shield = project.addSourceFileAtPath(shieldPath)
+  const exceptRoutes = shield
+    .getDescendantsOfKind(SyntaxKind.PropertyAssignment)
+    .find((property) => property.getName() === 'exceptRoutes')
+    ?.getInitializer()
+  if (!Node.isArrayLiteralExpression(exceptRoutes)) {
+    command.logger.warning(
+      'Add "/api/auth/*" to csrf.exceptRoutes in config/shield.ts. Better Auth checks the request origin itself'
+    )
+    return
+  }
+
+  const alreadyExcluded = exceptRoutes
+    .getElements()
+    .some((route) => Node.isStringLiteral(route) && route.getLiteralValue() === '/api/auth/*')
+  if (!alreadyExcluded) {
+    exceptRoutes.addElement("'/api/auth/*'")
+    await shield.save()
+  }
 }

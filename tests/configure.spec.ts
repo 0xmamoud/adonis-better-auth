@@ -22,6 +22,15 @@ test('configure installs Better Auth in a fresh application', async ({ assert, f
     ].join('\n')
   )
   await fs.create('start/routes.ts', "import router from '@adonisjs/core/services/router'\n")
+  await fs.create(
+    'config/shield.ts',
+    [
+      "import { defineConfig } from '@adonisjs/shield'",
+      'export default defineConfig({',
+      '  csrf: { enabled: true, exceptRoutes: [] },',
+      '})',
+    ].join('\n')
+  )
   await fs.create('.env', 'APP_NAME=example\n')
   await fs.create('.env.example', 'APP_NAME=example\n')
 
@@ -72,6 +81,7 @@ test('configure installs Better Auth in a fresh application', async ({ assert, f
     "import { handleAuthRequest } from 'adonis-better-auth'",
     "router.any('/api/auth/*', handleAuthRequest)",
   ])
+  await assert.fileContains('config/shield.ts', "exceptRoutes: ['/api/auth/*']")
   await assert.fileContains('start/env.ts', [
     'BETTER_AUTH_SECRET: Env.schema.string()',
     "BETTER_AUTH_URL: Env.schema.string({ format: 'url', tld: false })",
