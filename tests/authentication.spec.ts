@@ -11,12 +11,12 @@ const credentials = { name: 'Ada', email: 'ada@example.com', password: 'correct-
 
 async function startApp({ cleanup }: TestContext, options: BetterAuthOptions = {}) {
   const httpServer = createServer()
-  await new Promise<void>((resolve) => httpServer.listen(0, resolve))
+  await new Promise<void>((resolve) => httpServer.listen(0, '127.0.0.1', resolve))
   const address = httpServer.address()
   if (!address || typeof address === 'string') {
     throw new Error('The test server must listen on a TCP port')
   }
-  const baseUrl = `http://localhost:${address.port}`
+  const baseUrl = `http://127.0.0.1:${address.port}`
 
   const config = defineConfig({
     baseURL: baseUrl,
@@ -37,6 +37,7 @@ async function startApp({ cleanup }: TestContext, options: BetterAuthOptions = {
     .createApp('web')
   await app.init()
   await app.boot()
+  app.config.set('app.http.trustProxy', () => false)
 
   const ace = await app.container.make('ace')
   ace.ui.switchMode('raw')
@@ -71,10 +72,10 @@ async function startApp({ cleanup }: TestContext, options: BetterAuthOptions = {
   return baseUrl
 }
 
-async function signUp(baseUrl: string) {
+async function signUp(baseUrl: string, headers: Record<string, string> = {}) {
   return fetch(`${baseUrl}/api/auth/sign-up/email`, {
     method: 'POST',
-    headers: { 'content-type': 'application/json', origin: baseUrl },
+    headers: { 'content-type': 'application/json', origin: baseUrl, ...headers },
     body: JSON.stringify(credentials),
   })
 }
@@ -135,6 +136,15 @@ test.group('Authentication', () => {
 
     context.assert.equal(signOut.status, 200)
     context.assert.equal(response.status, 401)
+  })
+
+  test('a session records the client IP rather than a spoofed forwarded header', async (context) => {
+    const baseUrl = await startApp(context)
+    const cookie = cookieHeader(await signUp(baseUrl, { 'x-forwarded-for': '203.0.113.7' }))
+
+    const response = await fetch(`${baseUrl}/api/auth/get-session`, { headers: { cookie } })
+
+    context.assert.containsSubset(await response.json(), { session: { ipAddress: '127.0.0.1' } })
   })
 
   test('a protected route returns the status of a Better Auth error', async (context) => {
