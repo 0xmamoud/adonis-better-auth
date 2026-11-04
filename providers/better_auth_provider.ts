@@ -15,4 +15,11 @@ export default class BetterAuthProvider {
   register() {
     this.app.container.singleton('better_auth', () => betterAuth(resolveConfig(this.app)))
   }
+
+  async shutdown() {
+    const { database } = resolveConfig(this.app)
+    if (database && 'end' in database) {
+      await database.end()
+    }
+  }
 }
