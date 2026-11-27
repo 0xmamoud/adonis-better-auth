@@ -12,7 +12,7 @@ export default defineConfig({
       typeAware: true,
       typeCheck: true,
     },
-    ignorePatterns: ['build/**', 'coverage/**'],
+    ignorePatterns: ['build/**', 'coverage/**', 'tests/types/**'],
     rules: {
       eqeqeq: ['error', 'always'],
       curly: ['error', 'all'],

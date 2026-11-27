@@ -21,6 +21,8 @@ jobs:
         run: pnpm check
       - name: Build
         run: pnpm build
+      - name: Check consumer types
+        run: pnpm test:types
 
   tests:
     runs-on: ${{ matrix.os }}

@@ -42,6 +42,7 @@
     "quick:test": "node --import=@poppinss/ts-exec --enable-source-maps bin/test.ts",
     "pretest": "npm run check",
     "test": "c8 npm run quick:test",
+    "test:types": "tsc --project tests/types/tsconfig.json",
     "precompile": "npm run check",
     "compile": "vp pack && tsc --project tsconfig.build.json && adonis-kit index build/commands",
     "build": "npm run compile",

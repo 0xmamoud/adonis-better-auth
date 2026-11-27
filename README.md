@@ -70,10 +70,11 @@ pnpm build
 pnpm test
 ```
 
-- `pnpm check` runs formatting, lint, and TypeScript checks through Vite+.
+- `pnpm check` runs formatting, lint, and TypeScript checks through Vite+. Consumer type fixtures are checked separately after the build.
 - `pnpm format` formats the repository.
 - `pnpm build` builds the ESM package and TypeScript declarations in `build/`.
 - `pnpm quick:test` runs Japa. Test files belong in `tests/**/*.spec.ts`.
+- `pnpm test:types` compiles `tests/types/consumer.ts` against the built package. Run `pnpm build` first. CI runs this check after the build.
 - `pnpm test` runs checks and Japa with c8 coverage.
 
 The setup follows [AdonisJS's package starter kit](https://github.com/adonisjs/pkg-starter-kit) and the Vite+, SonarJS, and pnpm conventions from `adonis-auth-kit`.
