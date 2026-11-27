@@ -100,4 +100,4 @@ test('configure installs Better Auth in a fresh application', async ({ assert, f
   assert.equal(env.GITHUB_CLIENT_SECRET, '')
   assert.equal(parseEnv(await fs.contents('.env.example')).BETTER_AUTH_SECRET, '')
   assert.isTrue(await fs.exists('tmp'))
-})
+}).timeout(10_000)

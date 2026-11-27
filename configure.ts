@@ -47,7 +47,9 @@ export async function configure(command: Configure) {
   if (choices.authMethods.some((method) => method !== 'email_password')) {
     command.logger.info('Set the selected OAuth client credentials in .env before starting the app')
   }
-  command.logger.info('Run "node ace better-auth:migrate" to create the Better Auth tables')
+  command.logger.info(
+    'Create the Better Auth tables using your migration workflow. For the generated SQL configuration, you can run "node ace better-auth:migrate"'
+  )
 }
 
 async function promptChoices(command: Configure): Promise<SetupChoices> {
