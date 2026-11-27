@@ -4,6 +4,8 @@
 import env from '#start/env'
 {{#if database === 'sqlite'}}
 import app from '@adonisjs/core/services/app'
+import { mkdir } from 'node:fs/promises'
+import { dirname } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 {{/if}}
 {{#if database === 'postgres'}}
@@ -15,11 +17,16 @@ import { createPool } from 'mysql2/promise'
 import { defineConfig } from 'adonis-better-auth'
 import type { InferBetterAuthConfig } from 'adonis-better-auth/types'
 
+{{#if database === 'sqlite'}}
+const databasePath = app.tmpPath('db.sqlite3')
+await mkdir(dirname(databasePath), { recursive: true })
+
+{{/if}}
 const betterAuthConfig = defineConfig({
   secret: env.get('BETTER_AUTH_SECRET'),
   baseURL: env.get('BETTER_AUTH_URL'),
 {{#if database === 'sqlite'}}
-  database: new DatabaseSync(app.tmpPath('db.sqlite3')),
+  database: new DatabaseSync(databasePath),
 {{#else}}
 {{#if database === 'postgres'}}
   database: new Pool({

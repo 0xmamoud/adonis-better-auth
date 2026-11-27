@@ -30,6 +30,8 @@ Set the database credentials and any selected OAuth client credentials in `.env`
 
 The generated configuration uses Better Auth's built-in Kysely adapter with a PostgreSQL, MySQL, or SQLite connection. These are setup presets, not a restriction on the `database` option. To use an existing adapter such as Prisma or Drizzle, replace that option in `config/better_auth.ts` with your adapter and keep the generated type declaration. The package passes your options to Better Auth without selecting an ORM from the Adonis application.
 
+For SQLite, change `databasePath` in `config/better_auth.ts` to choose another location. The configuration creates the parent directory before opening the database. The default path is relative to the application root, so running the built application uses `build/tmp/db.sqlite3`. Use a persistent location outside the build directory to keep the database across deployments.
+
 Your application is responsible for creating the tables and updating them when its Better Auth configuration or plugins change. Use your ORM's migration tools, or write migrations matching the Better Auth schema. Having Lucid installed does not create these tables automatically. See Better Auth's [database documentation](https://better-auth.com/docs/concepts/database) for schema generation and adapter-specific instructions.
 
 For the generated SQL configuration, this optional helper applies Better Auth's schema directly to the database:

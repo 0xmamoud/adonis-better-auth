@@ -55,7 +55,9 @@ test('configure installs Better Auth in a fresh application', async ({ assert, f
   assert.equal(command.exitCode, 0)
   await assert.fileContains('config/better_auth.ts', [
     "import { DatabaseSync } from 'node:sqlite'",
-    "database: new DatabaseSync(app.tmpPath('db.sqlite3'))",
+    "const databasePath = app.tmpPath('db.sqlite3')",
+    'await mkdir(dirname(databasePath), { recursive: true })',
+    'database: new DatabaseSync(databasePath)',
     'emailAndPassword: { enabled: true }',
     "clientId: env.get('GOOGLE_CLIENT_ID')",
     "clientSecret: env.get('GOOGLE_CLIENT_SECRET')",

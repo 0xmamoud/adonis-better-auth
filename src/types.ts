@@ -15,3 +15,5 @@ export type BetterAuthInstance = BetterAuthConfig extends {
 }
   ? Auth<Options>
   : Auth
+
+export type BetterAuthSessionData = BetterAuthInstance['$Infer']['Session']

@@ -3,26 +3,24 @@ import type { HttpContext } from '@adonisjs/core/http'
 import { isAPIError } from 'better-auth/api'
 import { fromNodeHeaders } from 'better-auth/node'
 import { E_UNAUTHORIZED_ACCESS } from './errors.ts'
-import type { BetterAuthInstance } from './types.ts'
-
-type SessionData = BetterAuthInstance['$Infer']['Session']
+import type { BetterAuthInstance, BetterAuthSessionData } from './types.ts'
 
 export class Authenticator {
   #ctx: HttpContext
   #auth: BetterAuthInstance
-  #loading?: Promise<SessionData | null>
-  #sessionData?: SessionData | null
+  #loading?: Promise<BetterAuthSessionData | null>
+  #sessionData?: BetterAuthSessionData | null
 
   constructor(ctx: HttpContext, auth: BetterAuthInstance) {
     this.#ctx = ctx
     this.#auth = auth
   }
 
-  get user() {
+  get user(): BetterAuthSessionData['user'] | undefined {
     return this.#sessionData?.user
   }
 
-  get session() {
+  get session(): BetterAuthSessionData['session'] | undefined {
     return this.#sessionData?.session
   }
 
@@ -37,12 +35,12 @@ export class Authenticator {
     return Boolean(await this.#loading)
   }
 
-  async authenticate() {
+  async authenticate(): Promise<BetterAuthSessionData['user']> {
     await this.check()
     return this.getUserOrFail()
   }
 
-  getUserOrFail() {
+  getUserOrFail(): BetterAuthSessionData['user'] {
     if (this.#sessionData === undefined) {
       throw new RuntimeException(
         'Cannot access authenticated user. Please call "auth.authenticate" method first.'
