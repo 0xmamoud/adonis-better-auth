@@ -5,6 +5,8 @@ import { fromNodeHeaders } from 'better-auth/node'
 import { E_UNAUTHORIZED_ACCESS } from './errors.ts'
 import type { BetterAuthInstance, BetterAuthSessionData } from './types.ts'
 
+const apiErrorHeadersSymbol = Symbol.for('better-call:api-error-headers')
+
 export class Authenticator {
   #ctx: HttpContext
   #auth: BetterAuthInstance
@@ -55,7 +57,7 @@ export class Authenticator {
   async #loadSession() {
     const { headers, response } = await this.#auth.api
       .getSession({ headers: fromNodeHeaders(this.#ctx.request.headers()), returnHeaders: true })
-      .catch(toHttpException)
+      .catch((error: unknown) => this.#handleSessionError(error))
     this.#forwardCookies(headers)
     this.#sessionData = response
     return response
@@ -67,15 +69,19 @@ export class Authenticator {
       this.#ctx.response.append('set-cookie', cookies)
     }
   }
-}
-
-function toHttpException(error: unknown): never {
-  if (!isAPIError(error)) {
-    throw error
+  #handleSessionError(error: unknown): never {
+    if (!isAPIError(error)) {
+      throw error
+    }
+    const responseHeaders =
+      apiErrorHeadersSymbol in error ? error[apiErrorHeadersSymbol] : undefined
+    this.#forwardCookies(
+      responseHeaders instanceof Headers ? responseHeaders : new Headers(error.headers)
+    )
+    throw new Exception(error.message, {
+      status: error.statusCode,
+      code: error.body?.code,
+      cause: error,
+    })
   }
-  throw new Exception(error.message, {
-    status: error.statusCode,
-    code: error.body?.code,
-    cause: error,
-  })
 }

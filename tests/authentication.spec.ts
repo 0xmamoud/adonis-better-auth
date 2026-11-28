@@ -147,7 +147,7 @@ test.group('Authentication', () => {
     context.assert.containsSubset(await response.json(), { session: { ipAddress: '127.0.0.1' } })
   })
 
-  test('a protected route returns the status of a Better Auth error', async (context) => {
+  test('a protected route preserves the status and cookie deletions of a Better Auth error', async (context) => {
     const baseUrl = await startApp(context, {
       session: { updateAge: 0 },
       databaseHooks: { session: { update: { before: async () => false } } },
@@ -157,5 +157,9 @@ test.group('Authentication', () => {
     const response = await fetchProfile(baseUrl, cookie)
 
     context.assert.equal(response.status, 401)
+    const sessionCookie = response.headers
+      .getSetCookie()
+      .find((value) => value.startsWith('better-auth.session_token='))
+    context.assert.match(sessionCookie ?? '', /^better-auth\.session_token=;.*Max-Age=0(?:;|$)/)
   })
 })
