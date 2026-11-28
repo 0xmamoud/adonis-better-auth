@@ -34,8 +34,7 @@
     "./types": "./build/src/types.js"
   },
   "publishConfig": {
-    "access": "public",
-    "provenance": true
+    "access": "public"
   },
   "scripts": {
     "format": "vp fmt --write .",
@@ -108,7 +107,8 @@
     },
     "npm": {
       "publish": true,
-      "skipChecks": true
+      "skipChecks": true,
+      "stage": true
     },
     "plugins": {
       "@release-it/conventional-changelog": {
