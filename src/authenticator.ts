@@ -58,7 +58,10 @@ export class Authenticator {
     const { headers, response } = await this.#auth.api
       .getSession({ headers: fromNodeHeaders(this.#ctx.request.headers()), returnHeaders: true })
       .catch((error: unknown) => this.#handleSessionError(error))
-    this.#forwardCookies(headers)
+    // Better Auth returns no headers when a plugin hook, such as the API key plugin, resolves the session.
+    if (headers) {
+      this.#forwardCookies(headers)
+    }
     this.#sessionData = response
     return response
   }

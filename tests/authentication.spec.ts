@@ -3,11 +3,43 @@ import { DatabaseSync } from 'node:sqlite'
 import { test } from '@japa/runner'
 import type { TestContext } from '@japa/runner/core'
 import { IgnitorFactory } from '@adonisjs/core/factories'
-import type { BetterAuthOptions } from 'better-auth'
+import type { BetterAuthOptions, BetterAuthPlugin } from 'better-auth'
+import { createAuthMiddleware } from 'better-auth/api'
 import BetterAuthMigrate from '../commands/better_auth_migrate.ts'
 import { defineConfig, handleAuthRequest } from '../index.ts'
 
 const credentials = { name: 'Ada', email: 'ada@example.com', password: 'correct-horse-battery' }
+
+const headerSessionPlugin = {
+  id: 'header-session',
+  hooks: {
+    before: [
+      {
+        matcher: (hookContext) =>
+          hookContext.path === '/get-session' && Boolean(hookContext.headers?.has('x-user-email')),
+        handler: createAuthMiddleware(async (hookContext) => {
+          const email = hookContext.headers?.get('x-user-email') ?? ''
+          const found = await hookContext.context.internalAdapter.findUserByEmail(email)
+          if (!found) {
+            return null
+          }
+          const now = new Date()
+          return {
+            user: found.user,
+            session: {
+              id: 'header-session',
+              token: 'header-session',
+              userId: found.user.id,
+              createdAt: now,
+              updatedAt: now,
+              expiresAt: new Date(now.getTime() + 60_000),
+            },
+          }
+        }),
+      },
+    ],
+  },
+} satisfies BetterAuthPlugin
 
 async function startApp({ cleanup }: TestContext, options: BetterAuthOptions = {}) {
   const httpServer = createServer()
@@ -161,5 +193,17 @@ test.group('Authentication', () => {
       .getSetCookie()
       .find((value) => value.startsWith('better-auth.session_token='))
     context.assert.match(sessionCookie ?? '', /^better-auth\.session_token=;.*Max-Age=0(?:;|$)/)
+  })
+
+  test('a protected route accepts a session resolved by a plugin hook', async (context) => {
+    const baseUrl = await startApp(context, { plugins: [headerSessionPlugin] })
+    await signUp(baseUrl)
+
+    const response = await fetch(`${baseUrl}/me`, {
+      headers: { accept: 'application/json', 'x-user-email': credentials.email },
+    })
+
+    context.assert.equal(response.status, 200)
+    context.assert.containsSubset(await response.json(), { email: credentials.email })
   })
 })
