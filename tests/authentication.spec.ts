@@ -63,7 +63,12 @@ async function startApp({ cleanup }: TestContext, options: BetterAuthOptions = {
     .withCoreProviders()
     .merge({
       config: { better_auth: config },
-      rcFileContents: { providers: [() => import('../providers/better_auth_provider.ts')] },
+      rcFileContents: {
+        providers: [
+          () => import('@adonisjs/core/providers/edge_provider'),
+          () => import('../providers/better_auth_provider.ts'),
+        ],
+      },
     })
     .create(new URL('../', import.meta.url), { importer: (filePath) => import(filePath) })
     .createApp('web')
@@ -91,6 +96,10 @@ async function startApp({ cleanup }: TestContext, options: BetterAuthOptions = {
       await auth.authenticate()
       return next()
     })
+  router.get('/greeting', async ({ auth, view }) => {
+    await auth.check()
+    return view.renderRaw('Hello {{ auth.user.name }}')
+  })
 
   const server = await app.container.make('server')
   server.errorHandler(() => import('./fixtures/exception_handler.ts'))
@@ -193,6 +202,15 @@ test.group('Authentication', () => {
       .getSetCookie()
       .find((value) => value.startsWith('better-auth.session_token='))
     context.assert.match(sessionCookie ?? '', /^better-auth\.session_token=;.*Max-Age=0(?:;|$)/)
+  })
+
+  test('a template reads the user of the session cookie', async (context) => {
+    const baseUrl = await startApp(context)
+    const cookie = cookieHeader(await signUp(baseUrl))
+
+    const response = await fetch(`${baseUrl}/greeting`, { headers: { cookie } })
+
+    context.assert.equal(await response.text(), `Hello ${credentials.name}`)
   })
 
   test('a protected route accepts a session resolved by a plugin hook', async (context) => {
