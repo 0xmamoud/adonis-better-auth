@@ -8,7 +8,16 @@ Requires AdonisJS 7, Node.js 24 or later, and `better-auth` 1.7 or later.
 
 ### 1. Remove Adonis Auth
 
-Both packages define `ctx.auth`. If your app uses `@adonisjs/auth`, uninstall it and remove its provider, middleware, config, and routes.
+Both packages define `ctx.auth`. If your app uses `@adonisjs/auth`, as the starter kits do:
+
+- uninstall `@adonisjs/auth`;
+- remove its provider from `adonisrc.ts`;
+- remove its middleware from `start/kernel.ts` and delete `app/middleware/auth_middleware.ts`, `guest_middleware.ts`, and `silent_auth_middleware.ts`;
+- delete `config/auth.ts` and the controllers and routes that sign users in and out;
+- remove `withAuthFinder` and `accessTokens` from `app/models/user.ts`;
+- remove the `auth*Client` plugin from `tests/bootstrap.ts`.
+
+Better Auth stores users in its own `user` table, not in Lucid's `users` table.
 
 ### 2. Install
 
@@ -54,6 +63,25 @@ router.get('/', async ({ auth }) => {
   await auth.check()
   return { hello: auth.user?.name ?? 'guest' }
 })
+```
+
+To know the user on every page, for example in a layout, check the session in a middleware registered in `router.use` after `adonis-better-auth/initialize_auth_middleware`:
+
+```ts
+export default class SilentAuthMiddleware {
+  async handle(ctx: HttpContext, next: NextFn) {
+    await ctx.auth.check()
+    return next()
+  }
+}
+```
+
+Edge templates read the session through `auth`:
+
+```edge
+@if(auth?.user)
+  Hello {{ auth.user.name }}
+@end
 ```
 
 ### 6. Add a plugin
@@ -183,20 +211,31 @@ Set `trustProxy` in `config/app.ts`. Otherwise Better Auth sees the proxy's IP f
 
 ## Server-side calls
 
+`auth.api` calls Better Auth from your code, for example to sign in from a form:
+
 ```ts
-import auth from 'adonis-better-auth/services/main'
+import betterAuth from 'adonis-better-auth/services/main'
+import { isAPIError } from 'better-auth/api'
 import { fromNodeHeaders } from 'better-auth/node'
 
-router.post('/users/:id/ban', async ({ params, request }) => {
-  return auth.api.banUser({
-    body: { userId: params.id },
-    headers: fromNodeHeaders(request.headers()),
-    asResponse: true,
-  })
+router.post('/login', async ({ request, response, session }) => {
+  try {
+    const { headers } = await betterAuth.api.signInEmail({
+      body: request.only(['email', 'password']),
+      headers: fromNodeHeaders(request.headers()),
+      returnHeaders: true,
+    })
+    response.append('set-cookie', headers.getSetCookie())
+    return response.redirect('/dashboard')
+  } catch (error) {
+    if (!isAPIError(error)) throw error
+    session.flash('error', error.message)
+    return response.redirect().back()
+  }
 })
 ```
 
-Use `asResponse: true`. Without it, a Better Auth error returns 500 instead of its status.
+Better Auth throws an `APIError` when it rejects a call. Catch it: uncaught, it returns a 500.
 
 ## License
 
