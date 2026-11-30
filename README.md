@@ -15,7 +15,13 @@ Both packages define `ctx.auth`. If your app uses `@adonisjs/auth`, as the start
 - remove its middleware from `start/kernel.ts` and delete `app/middleware/auth_middleware.ts`, `guest_middleware.ts`, and `silent_auth_middleware.ts`;
 - delete `config/auth.ts` and the controllers and routes that sign users in and out;
 - remove `withAuthFinder` and `accessTokens` from `app/models/user.ts`;
-- remove the `auth*Client` plugin from `tests/bootstrap.ts`.
+- remove the `auth*Client` plugin from `tests/bootstrap.ts`;
+- remove `.unique({ table: 'users', column: 'email' })` from `app/validators/user.ts`. Better Auth rejects duplicate emails itself;
+- with the Inertia kit, share the user without `UserTransformer` in `app/middleware/inertia_middleware.ts`:
+
+  ```ts
+  user: ctx.inertia.always(auth?.user ? { name: auth.user.name, email: auth.user.email } : undefined),
+  ```
 
 Better Auth stores users in its own `user` table, not in Lucid's `users` table.
 
