@@ -187,11 +187,7 @@ const betterAuthConfig = defineConfig({
 
 ## Migrations
 
-`node ace better-auth:migrate` creates missing tables and columns with Better Auth's Kysely adapter. No migration files, no rollback.
-
-With another adapter (Prisma, Drizzle), use its migrations.
-
-The SQLite database lives in `tmp/db.sqlite3`, so `build/tmp/db.sqlite3` after a build.
+`node ace better-auth:migrate` creates the missing tables and columns directly in the database. It writes no migration files.
 
 ## ctx.auth
 
@@ -204,12 +200,20 @@ The SQLite database lives in `tmp/db.sqlite3`, so `build/tmp/db.sqlite3` after a
 | `session`         | The session, or `undefined`.                                                        |
 | `isAuthenticated` | `true` once a session is loaded.                                                    |
 
-The session is loaded once per request, from cookies or plugin credentials such as bearer tokens and API keys.
+## Redirect to the login page
 
-## Errors
+Protected routes return a 401. To redirect instead, in `app/exceptions/handler.ts`:
 
-- `E_UNAUTHORIZED_ACCESS`: 401. Exported as `errors.E_UNAUTHORIZED_ACCESS`.
-- Better Auth errors keep their status. An invalid API key returns 403.
+```ts
+import { errors } from 'adonis-better-auth'
+
+async handle(error: unknown, ctx: HttpContext) {
+  if (error instanceof errors.E_UNAUTHORIZED_ACCESS) {
+    return ctx.response.redirect('/login')
+  }
+  return super.handle(error, ctx)
+}
+```
 
 ## Behind a proxy
 
